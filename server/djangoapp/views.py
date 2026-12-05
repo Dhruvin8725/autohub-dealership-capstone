@@ -122,3 +122,28 @@ def get_dealerships(request):
             "status": 502,
             "message": "Unable to retrieve dealerships"
         }, status=502)
+
+
+def get_dealers_by_state(request, state):
+    import os
+    import requests
+
+    backend = os.getenv("backend_url", "http://localhost:3030")
+
+    try:
+        response = requests.get(
+            f"{backend.rstrip('/')}/fetchDealers/{state}",
+            timeout=15
+        )
+        response.raise_for_status()
+
+        return JsonResponse({
+            "status": 200,
+            "dealers": response.json()
+        })
+
+    except requests.RequestException:
+        return JsonResponse({
+            "status": 502,
+            "message": "Unable to retrieve dealerships"
+        }, status=502)
