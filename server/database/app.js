@@ -58,17 +58,36 @@ app.get('/fetchReviews/dealer/:id', async (req, res) => {
 
 // Express route to fetch all dealerships
 app.get('/fetchDealers', async (req, res) => {
-//Write your code here
+  try {
+    const documents = await Dealerships.find();
+    res.json(documents);
+  } catch (error) {
+    res.status(500).json({error: error.message});
+  }
 });
 
 // Express route to fetch Dealers by a particular state
 app.get('/fetchDealers/:state', async (req, res) => {
-//Write your code here
+  try {
+    const documents = await Dealerships.find({
+      state: req.params.state
+    });
+    res.json(documents);
+  } catch (error) {
+    res.status(500).json({error: error.message});
+  }
 });
 
 // Express route to fetch dealer by a particular id
 app.get('/fetchDealer/:id', async (req, res) => {
-//Write your code here
+  try {
+    const documents = await Dealerships.find({
+      id: Number(req.params.id)
+    });
+    res.json(documents);
+  } catch (error) {
+    res.status(500).json({error: error.message});
+  }
 });
 
 //Express route to insert review

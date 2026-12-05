@@ -97,3 +97,28 @@ def get_dealer_reviews(request, dealer_id):
             "status": 502,
             "message": "Unable to retrieve dealer reviews"
         }, status=502)
+
+
+import os
+import requests
+
+def get_dealerships(request):
+    backend = os.getenv("backend_url", "http://localhost:3030")
+
+    try:
+        response = requests.get(
+            f"{backend.rstrip('/')}/fetchDealers",
+            timeout=15
+        )
+        response.raise_for_status()
+
+        return JsonResponse({
+            "status": 200,
+            "dealers": response.json()
+        })
+
+    except requests.RequestException:
+        return JsonResponse({
+            "status": 502,
+            "message": "Unable to retrieve dealerships"
+        }, status=502)
