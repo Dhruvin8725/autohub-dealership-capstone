@@ -74,3 +74,26 @@ def logout_request(request):
         "userName": username,
         "status": "Logged out"
     })
+
+
+import os
+import requests
+
+def get_dealer_reviews(request, dealer_id):
+    backend = os.getenv("backend_url", "http://localhost:3030")
+
+    try:
+        response = requests.get(
+            f"{backend.rstrip('/')}/fetchReviews/dealer/{dealer_id}",
+            timeout=15
+        )
+        response.raise_for_status()
+        return JsonResponse({
+            "status": 200,
+            "reviews": response.json()
+        })
+    except requests.RequestException:
+        return JsonResponse({
+            "status": 502,
+            "message": "Unable to retrieve dealer reviews"
+        }, status=502)
