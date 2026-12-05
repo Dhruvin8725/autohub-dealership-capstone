@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ dealer.full_name }} - AutoHub</title>
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <style>
+        body { background: #f8f9fa; }
+        .navbar { background: darkturquoise; padding: 20px; }
+        .navbar a { color: #17252a; }
+        .review-card { border-left: 5px solid #087f8c; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand navbar-light">
+    <a class="navbar-brand" href="/">AutoHub Dealerships</a>
+    <div class="navbar-nav">
+        <a class="nav-link" href="/dealers">Dealerships</a>
+        <a class="nav-link" href="/about">About Us</a>
+        <a class="nav-link" href="/contact">Contact Us</a>
+
+        {% if user.is_authenticated %}
+        <span class="nav-link">
+            Welcome, <strong>{{ user.username }}</strong>
+        </span>
+        {% else %}
+        <a class="nav-link" href="/login">Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<main class="container mt-4">
+
+    <a href="/dealers" class="btn btn-outline-secondary mb-3">
+        Back to Dealerships
+    </a>
+
+    <div class="card p-4 mb-4">
+        <h2>{{ dealer.full_name }}</h2>
+        <p><strong>Dealer ID:</strong> {{ dealer.id }}</p>
+        <p><strong>Address:</strong> {{ dealer.address }}</p>
+        <p><strong>City:</strong> {{ dealer.city }}</p>
+        <p><strong>State:</strong> {{ dealer.state }}</p>
+        <p><strong>ZIP Code:</strong> {{ dealer.zip }}</p>
+
+        {% if user.is_authenticated %}
+        <a href="/postreview/{{ dealer.id }}"
+           class="btn btn-info">
+            Post Review
+        </a>
+        {% endif %}
+    </div>
+
+    <h3>Customer Reviews ({{ reviews|length }})</h3>
+
+    <div class="row">
+        {% for review in reviews %}
+        <div class="col-md-6 mb-3">
+            <div class="card review-card p-3 h-100">
+                <h5>{{ review.name }}</h5>
+
+                <p>{{ review.review }}</p>
+
+                {% if review.purchase %}
+                <p class="text-success">Verified Purchase</p>
+                <p>
+                    <strong>Vehicle:</strong>
+                    {{ review.car_make }}
+                    {{ review.car_model }}
+                    {{ review.car_year }}
+                </p>
+                <p>
+                    <strong>Purchase Date:</strong>
+                    {{ review.purchase_date }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col">
+            <p>No customer reviews available.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</main>
+
+</body>
+</html>

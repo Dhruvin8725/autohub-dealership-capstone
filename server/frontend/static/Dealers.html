@@ -25,8 +25,14 @@
         <a class="nav-link" href="/contact">Contact Us</a>
     </div>
     <div class="navbar-nav ml-auto">
+        {% if user.is_authenticated %}
+        <span class="nav-link">
+            Welcome, <strong>{{ user.username }}</strong>
+        </span>
+        {% else %}
         <a class="nav-link" href="/login">Login</a>
         <a class="nav-link" href="/register">Register</a>
+        {% endif %}
     </div>
 </nav>
 
@@ -54,6 +60,9 @@
                     <th>Address</th>
                     <th>State</th>
                     <th>ZIP Code</th>
+        {% if user.is_authenticated %}
+        <th>Review Dealer</th>
+        {% endif %}
                 </tr>
             </thead>
             <tbody id="dealerRows"></tbody>
@@ -85,11 +94,32 @@ function displayDealers() {
             dealer.zip
         ].forEach(value => {
             const cell = document.createElement("td");
-            cell.textContent = value;
+            
+if (value === dealer.full_name) {
+    const link = document.createElement("a");
+    link.href = "/dealer/" + dealer.id;
+    link.textContent = value;
+    cell.appendChild(link);
+} else {
+    cell.textContent = value;
+}
+
             row.appendChild(cell);
         });
 
+        
+        {% if user.is_authenticated %}
+        const reviewCell = document.createElement("td");
+        const reviewLink = document.createElement("a");
+        reviewLink.textContent = "Review Dealer";
+        reviewLink.className = "btn btn-info btn-sm";
+        reviewLink.href = "/postreview/" + dealer.id;
+        reviewCell.appendChild(reviewLink);
+        row.appendChild(reviewCell);
+        {% endif %}
+
         rows.appendChild(row);
+        
     });
 
     document.getElementById("count").textContent =

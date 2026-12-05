@@ -1,3 +1,5 @@
+from djangoapp import views as dealer_views
+from django.contrib.auth.views import LoginView
 """djangoproj URL Configuration
 
 The `urlpatterns` list routes URLs to views. For more information please see:
@@ -20,6 +22,12 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 urlpatterns = [
+    path('postreview/<int:dealer_id>', dealer_views.post_review_page, name='post_review_page'),
+    path('dealer/<int:dealer_id>', dealer_views.dealer_details_page, name='dealer_details_page'),
+    path('login', LoginView.as_view(
+        template_name='Login.html',
+        next_page='/dealers'
+    ), name='login_page'),
     path('dealers', TemplateView.as_view(template_name="Dealers.html"), name='dealers'),
     path('contact', TemplateView.as_view(template_name="Contact.html"), name="contact"),
     path('about', TemplateView.as_view(template_name="About.html"), name="about"),

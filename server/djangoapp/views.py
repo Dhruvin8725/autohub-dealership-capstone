@@ -147,3 +147,111 @@ def get_dealers_by_state(request, state):
             "status": 502,
             "message": "Unable to retrieve dealerships"
         }, status=502)
+
+
+def dealer_details_page(request, dealer_id):
+    import os
+    import requests
+    from django.shortcuts import render
+
+    backend = os.getenv(
+        "backend_url", "http://localhost:3030"
+    ).rstrip("/")
+
+    try:
+        dealer_response = requests.get(
+            f"{backend}/fetchDealer/{dealer_id}",
+            timeout=15
+        )
+        dealer_response.raise_for_status()
+        dealers = dealer_response.json()
+
+        if not dealers:
+            from django.http import Http404
+            raise Http404("Dealership not found")
+
+        dealer = dealers[0] if isinstance(dealers, list) else dealers
+
+        review_response = requests.get(
+            f"{backend}/fetchReviews/dealer/{dealer_id}",
+            timeout=15
+        )
+        review_response.raise_for_status()
+
+        return render(request, "DealerDetails.html", {
+            "dealer": dealer,
+            "reviews": review_response.json()
+        })
+
+    except requests.RequestException:
+        from django.http import HttpResponse
+        return HttpResponse(
+            "Unable to retrieve dealership details",
+            status=502
+        )
+
+
+from django.contrib.auth.decorators import login_required
+
+@login_required(login_url="/login")
+def post_review_page(request, dealer_id):
+    import os
+    import requests
+    from django.shortcuts import render, redirect
+    from django.http import Http404, HttpResponse
+
+    backend = os.getenv(
+        "backend_url", "http://localhost:3030"
+    ).rstrip("/")
+
+    try:
+        response = requests.get(
+            f"{backend}/fetchDealer/{dealer_id}",
+            timeout=15
+        )
+        response.raise_for_status()
+        dealers = response.json()
+
+        if not dealers:
+            raise Http404("Dealership not found")
+
+        dealer = dealers[0] if isinstance(dealers, list) else dealers
+
+    except requests.RequestException:
+        return HttpResponse("Backend unavailable", status=502)
+
+    context = {"dealer": dealer}
+
+    if request.method == "POST":
+        try:
+            review = request.POST.get("review", "").strip()
+
+            if not review:
+                raise ValueError("Review cannot be empty.")
+
+            purchase = request.POST.get("purchase") == "on"
+
+            payload = {
+                "name": request.user.username,
+                "dealership": dealer_id,
+                "review": review,
+                "purchase": purchase,
+                "purchase_date": request.POST.get("purchase_date") or "N/A",
+                "car_make": request.POST.get("car_make") or "N/A",
+                "car_model": request.POST.get("car_model") or "N/A",
+                "car_year": int(request.POST.get("car_year") or 0)
+            }
+
+            result = requests.post(
+                f"{backend}/insert_review",
+                json=payload,
+                timeout=15
+            )
+            result.raise_for_status()
+
+            return redirect(f"/dealer/{dealer_id}")
+
+        except (requests.RequestException, ValueError) as error:
+            context["error"] = str(error)
+
+    return render(request, "PostReview.html", context)
