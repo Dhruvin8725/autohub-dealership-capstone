@@ -20,6 +20,7 @@ from django.conf.urls.static import static
 from django.conf import settings
 
 urlpatterns = [
+    path('dealers', TemplateView.as_view(template_name="Dealers.html"), name='dealers'),
     path('contact', TemplateView.as_view(template_name="Contact.html"), name="contact"),
     path('about', TemplateView.as_view(template_name="About.html"), name="about"),
     path('admin/', admin.site.urls),

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoHub - Dealerships</title>
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body { background: #f8f9fa; }
+        .navbar { background-color: darkturquoise; padding: 20px; }
+        .navbar a { color: #17252a; }
+        .container { max-width: 1200px; }
+        .table { background: white; }
+        thead { background-color: #087f8c; color: white; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand navbar-light">
+    <a class="navbar-brand" href="/">AutoHub Dealerships</a>
+    <div class="navbar-nav">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/about">About Us</a>
+        <a class="nav-link" href="/contact">Contact Us</a>
+    </div>
+    <div class="navbar-nav ml-auto">
+        <a class="nav-link" href="/login">Login</a>
+        <a class="nav-link" href="/register">Register</a>
+    </div>
+</nav>
+
+<main class="container mt-4">
+    <h2>Our Dealerships</h2>
+    <p>Explore our network of car dealerships.</p>
+
+    <div class="form-group">
+        <label for="stateFilter">Filter by State</label>
+        <select id="stateFilter" class="form-control"
+                style="max-width:300px">
+            <option value="">All States</option>
+        </select>
+    </div>
+
+    <p id="count" aria-live="polite">Loading dealerships...</p>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Dealership Name</th>
+                    <th>City</th>
+                    <th>Address</th>
+                    <th>State</th>
+                    <th>ZIP Code</th>
+                </tr>
+            </thead>
+            <tbody id="dealerRows"></tbody>
+        </table>
+    </div>
+</main>
+
+<script>
+let dealers = [];
+
+function displayDealers() {
+    const state = document.getElementById("stateFilter").value;
+    const filtered = dealers.filter(
+        dealer => !state || dealer.state === state
+    );
+
+    const rows = document.getElementById("dealerRows");
+    rows.replaceChildren();
+
+    filtered.forEach(dealer => {
+        const row = document.createElement("tr");
+
+        [
+            dealer.id,
+            dealer.full_name,
+            dealer.city,
+            dealer.address,
+            dealer.state,
+            dealer.zip
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        rows.appendChild(row);
+    });
+
+    document.getElementById("count").textContent =
+        "Showing " + filtered.length + " dealerships";
+}
+
+async function loadDealers() {
+    try {
+        const response = await fetch("/djangoapp/get_dealers");
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve dealerships");
+        }
+
+        const data = await response.json();
+        dealers = data.dealers;
+
+        const states = [...new Set(
+            dealers.map(dealer => dealer.state)
+        )].sort();
+
+        const select = document.getElementById("stateFilter");
+
+        states.forEach(state => {
+            const option = document.createElement("option");
+            option.value = state;
+            option.textContent = state;
+            select.appendChild(option);
+        });
+
+        displayDealers();
+
+    } catch (error) {
+        document.getElementById("count").textContent =
+            "Error loading dealerships: " + error.message;
+    }
+}
+
+document.getElementById("stateFilter")
+    .addEventListener("change", displayDealers);
+
+loadDealers();
+</script>
+
+</body>
+</html>
