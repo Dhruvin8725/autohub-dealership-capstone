@@ -255,3 +255,21 @@ def post_review_page(request, dealer_id):
             context["error"] = str(error)
 
     return render(request, "PostReview.html", context)
+
+
+from .models import CarMake, CarModel
+
+def get_cars(request):
+    cars = [
+        {
+            "CarMake": car.car_make.name,
+            "CarModel": car.name,
+            "CarType": car.type,
+            "CarYear": car.year,
+            "dealer_id": car.dealer_id,
+            "mileage": car.mileage
+        }
+        for car in CarModel.objects.select_related("car_make")
+        .order_by("car_make__name", "name")
+    ]
+    return JsonResponse({"CarModels": cars})
